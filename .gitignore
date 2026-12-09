@@ -49,3 +49,5 @@ app.*.map.json
 .superpowers/
 rules-test/node_modules/
 *.log
+android/key.properties
+*.jks

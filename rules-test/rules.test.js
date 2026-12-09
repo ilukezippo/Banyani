@@ -138,7 +138,7 @@ test('invites_owner_creates_invitee_reads', async () => {
   await assertSucceeds(getDoc(doc(db('ahmad'), 'invites/h1_ahmad@gmail.com')));
   await assertFails(getDoc(doc(db('stranger'), 'invites/h1_ahmad@gmail.com')));
   await assertSucceeds(getDocs(query(collection(db('ahmad'), 'invites'),
-    where('email', '==', 'ahmad@gmail.com'), where('status', '==', 'pending'))));
+    where('email', '==', 'ahmad@gmail.com'))));
 });
 test('invitee_can_decline_but_not_change_role', async () => {
   await assertFails(updateDoc(doc(db('ahmad'), 'invites/h1_ahmad@gmail.com'), { role: 'editor' }));
@@ -153,4 +153,8 @@ test('removed_member_cannot_read', async () => {
   });
   await assertFails(getDoc(doc(db('editor'), H)));
   await assertFails(getDoc(doc(db('editor'), `${H}/txns/t1`)));
+});
+test('owner_can_list_house_invites', async () => {
+  await assertSucceeds(getDocs(query(collection(db('owner'), 'invites'), where('houseId', '==', 'h1'))));
+  await assertFails(getDocs(query(collection(db('editor'), 'invites'), where('houseId', '==', 'h1'))));
 });

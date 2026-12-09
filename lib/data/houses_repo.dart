@@ -126,17 +126,20 @@ class InviteRepo {
         .toMap());
   }
 
+  // Single-field queries (status filtered on the client) so no composite
+  // index has to be deployed.
+  List<Invite> _pending(QuerySnapshot<Map<String, dynamic>> q) => q.docs
+      .map((d) => Invite.fromMap(d.id, d.data()))
+      .where((i) => i.status == InviteStatus.pending)
+      .toList();
+
   Stream<List<Invite>> mine() => _col
       .where('email', isEqualTo: normEmail(actor.email))
-      .where('status', isEqualTo: InviteStatus.pending.name)
       .snapshots()
-      .map((q) => q.docs.map((d) => Invite.fromMap(d.id, d.data())).toList());
+      .map(_pending);
 
-  Stream<List<Invite>> forHouse(String houseId) => _col
-      .where('houseId', isEqualTo: houseId)
-      .where('status', isEqualTo: InviteStatus.pending.name)
-      .snapshots()
-      .map((q) => q.docs.map((d) => Invite.fromMap(d.id, d.data())).toList());
+  Stream<List<Invite>> forHouse(String houseId) =>
+      _col.where('houseId', isEqualTo: houseId).snapshots().map(_pending);
 
   Future<void> cancel(Invite i) => _col.doc(i.id).delete();
 

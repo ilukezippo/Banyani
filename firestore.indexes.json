@@ -1,9 +1,1 @@
-{
-  "indexes": [
-    { "collectionGroup": "invites", "queryScope": "COLLECTION",
-      "fields": [ { "fieldPath": "email", "order": "ASCENDING" }, { "fieldPath": "status", "order": "ASCENDING" } ] },
-    { "collectionGroup": "invites", "queryScope": "COLLECTION",
-      "fields": [ { "fieldPath": "houseId", "order": "ASCENDING" }, { "fieldPath": "status", "order": "ASCENDING" } ] }
-  ],
-  "fieldOverrides": []
-}
+{ "indexes": [], "fieldOverrides": [] }
