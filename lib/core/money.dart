@@ -1,4 +1,4 @@
-/// Money is always an `int` number of fils (1 KWD = 1000 fils).
+// Money is always an `int` number of fils (1 KWD = 1000 fils).
 
 const _arabicDigits = '٠١٢٣٤٥٦٧٨٩';
 const _persianDigits = '۰۱۲۳۴۵۶۷۸۹';
