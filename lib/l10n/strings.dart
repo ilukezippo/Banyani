@@ -72,6 +72,10 @@ class S {
     'settings': 'الإعدادات',
     // simple home
     'unpaid': 'المبلغ غير المدفوع',
+    'inviteBanner': 'لديك دعوة للمشاركة في "{h}"',
+    'removePaidRow': 'على هذه الدفعة مبالغ مسددة بقيمة {p}. عند حذفها ستُحتسب هذه المبالغ دفعةً إضافية للشركة. هل تريد المتابعة؟',
+    'overDue': 'المبلغ المُدخل ({a}) أكبر من المستحق ({d}). هل تريد المتابعة؟',
+    'continue': 'متابعة',
     'myMoney': 'الرصيد المتوفر لديّ',
     'leftOver': 'المتبقي بعد السداد',
     'shortBy': 'العجز',
@@ -208,6 +212,10 @@ class S {
   static const _en = <String, String>{
     'appName': 'Banyani',
     'unpaid': 'Not paid yet',
+    'inviteBanner': 'You are invited to "{h}"',
+    'removePaidRow': '{p} has already been paid on this payment. If you remove it, that money counts as an extra payment to the company. Continue?',
+    'overDue': 'The amount ({a}) is more than what is due ({d}). Continue?',
+    'continue': 'Continue',
     'myMoney': 'Money I have',
     'leftOver': 'Left over',
     'shortBy': 'Short by',

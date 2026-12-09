@@ -151,6 +151,7 @@ class CompanyScreen extends ConsumerWidget {
             const SizedBox(height: 8),
             for (final i in c.installments)
               _InstallmentRow(
+                cancelled: c.status == ContractStatus.cancelled,
                 contract: c,
                 inst: i,
                 paid: installmentPaid(i.id, data.txns),
@@ -197,8 +198,10 @@ class _InstallmentRow extends StatelessWidget {
   final Installment inst;
   final int paid;
   final bool canPay;
+  final bool cancelled;
   const _InstallmentRow(
-      {required this.contract, required this.inst, required this.paid, required this.canPay});
+      {required this.cancelled,
+      required this.contract, required this.inst, required this.paid, required this.canPay});
 
   @override
   Widget build(BuildContext context) {
@@ -216,7 +219,10 @@ class _InstallmentRow extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(inst.label, style: const TextStyle(fontWeight: FontWeight.w600)),
               Text(money(context, inst.amountFils)),
-              if (paid > 0 && !done)
+              if (paid > 0 && !done && cancelled)
+                Text('${context.t('paid')} ${money(context, paid)}',
+                    style: Theme.of(context).textTheme.bodySmall),
+              if (paid > 0 && !done && !cancelled)
                 Text(
                   S.of(context)
                       .t('paidOf')

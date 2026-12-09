@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/money.dart';
 import '../../data/house_repo.dart';
 import '../../data/providers.dart';
+import '../../domain/ledger.dart';
 import '../../domain/models.dart';
 import '../../l10n/strings.dart';
 import '../common.dart';
@@ -165,7 +166,20 @@ class _CompanyEditorState extends ConsumerState<CompanyEditor> {
             ),
             IconButton(
               icon: const Icon(Icons.close),
-              onPressed: () => setState(() => _rows.removeAt(i)),
+              onPressed: () async {
+                final row = _rows[i];
+                final paid = installmentPaid(row.id, data.txns);
+                if (paid > 0 &&
+                    !await confirm(
+                        context,
+                        S.of(context)
+                            .t('removePaidRow')
+                            .replaceAll('{p}', money(context, paid)),
+                        okLabel: context.t('continue'))) {
+                  return;
+                }
+                setState(() => _rows.remove(row));
+              },
             ),
           ]),
         Align(

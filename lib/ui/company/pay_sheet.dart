@@ -42,11 +42,24 @@ class _PaySheetState extends ConsumerState<_PaySheet> {
 
   Future<void> _save() async {
     if (_saving || !_form.currentState!.validate()) return;
+    final amount = parseFils(_amount.text);
+    if (widget.dueFils > 0 && amount > widget.dueFils) {
+      final s = S.of(context);
+      final ok = await confirm(
+          context,
+          s
+              .t('overDue')
+              .replaceAll('{a}', money(context, amount))
+              .replaceAll('{d}', money(context, widget.dueFils)),
+          okLabel: s.t('continue'),
+          danger: false);
+      if (!ok || !mounted) return;
+    }
     setState(() => _saving = true);
     final txn = Txn(
       id: _id,
       type: TxnType.payment,
-      amountFils: parseFils(_amount.text),
+      amountFils: amount,
       date: _date,
       accountId: _account!,
       contractId: widget.contract.id,

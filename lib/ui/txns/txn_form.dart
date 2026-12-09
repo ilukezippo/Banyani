@@ -14,7 +14,8 @@ Future<void> openTxnForm(BuildContext context,
     TxnType? type,
     String? accountId,
     String? contractId,
-    String? installmentId}) {
+    String? installmentId,
+    bool expense = false}) {
   return Navigator.of(context).push(MaterialPageRoute(
     builder: (_) => TxnForm(
       existing: existing,
@@ -22,6 +23,7 @@ Future<void> openTxnForm(BuildContext context,
       initialAccountId: accountId,
       initialContractId: contractId,
       initialInstallmentId: installmentId,
+      expense: expense,
     ),
   ));
 }
@@ -34,13 +36,15 @@ class TxnForm extends ConsumerStatefulWidget {
   final String? initialAccountId;
   final String? initialContractId;
   final String? initialInstallmentId;
+  final bool expense;
   const TxnForm(
       {super.key,
       this.existing,
       this.initialType,
       this.initialAccountId,
       this.initialContractId,
-      this.initialInstallmentId});
+      this.initialInstallmentId,
+      this.expense = false});
 
   @override
   ConsumerState<TxnForm> createState() => _TxnFormState();
@@ -83,7 +87,8 @@ class _TxnFormState extends ConsumerState<TxnForm> {
       }
     });
     _category = e?.categoryId;
-    if (e != null && e.type == TxnType.payment && e.contractId == null) {
+    if (widget.expense ||
+        (e != null && e.type == TxnType.payment && e.contractId == null)) {
       _target = _PayTarget.category;
     }
     if (e != null) _amount.text = filsToInput(e.amountFils);

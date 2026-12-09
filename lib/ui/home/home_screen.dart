@@ -66,6 +66,32 @@ class HomeScreen extends ConsumerWidget {
             ]),
           ),
         ),
+        for (final inv in ref.watch(myInvitesProvider).value ?? const <Invite>[])
+          Card(
+            key: const Key('inviteBanner'),
+            color: scheme.tertiaryContainer,
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(S.of(context).t('inviteBanner').replaceAll('{h}', inv.houseName),
+                    style: Theme.of(context).textTheme.titleSmall),
+                Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                  TextButton(
+                      onPressed: () => guarded(
+                          context, () => ref.read(inviteRepoProvider)!.decline(inv)),
+                      child: Text(context.t('decline'))),
+                  FilledButton(
+                      onPressed: () async {
+                        if (await guarded(
+                            context, () => ref.read(inviteRepoProvider)!.accept(inv))) {
+                          ref.read(selectedHouseIdProvider.notifier).select(inv.houseId);
+                        }
+                      },
+                      child: Text(context.t('accept'))),
+                ]),
+              ]),
+            ),
+          ),
         if (empty)
           Card(
             child: Padding(
@@ -92,7 +118,7 @@ class HomeScreen extends ConsumerWidget {
           TextButton.icon(
             icon: const Icon(Icons.shopping_bag_outlined),
             label: Text(context.t('otherExpense')),
-            onPressed: () => openTxnForm(context, type: TxnType.payment),
+            onPressed: () => openTxnForm(context, type: TxnType.payment, expense: true),
           ),
         ],
         const SizedBox(height: 8),
