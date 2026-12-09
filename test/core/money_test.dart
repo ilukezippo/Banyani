@@ -35,4 +35,12 @@ void main() {
       () => expect(formatFils(-1500, locale: 'en'), 'KWD -1.500'));
   test('formatFils_plain_no_currency',
       () => expect(formatFilsPlain(1000500), '1,000.500'));
+
+  test('installment_percent_10', () => expect(parseInstallment('10%', 4975000), 497500));
+  test('installment_percent_40', () => expect(parseInstallment('40%', 4975000), 1990000));
+  test('installment_percent_decimal', () => expect(parseInstallment('12.5%', 1000000), 125000));
+  test('installment_percent_arabic', () => expect(parseInstallment('١٠٪', 4975000), 497500));
+  test('installment_plain_amount', () => expect(parseInstallment('3,750', 14185000), 3750000));
+  test('installment_percent_over_100_rejected',
+      () => expect(() => parseInstallment('120%', 1000), throwsFormatException));
 }

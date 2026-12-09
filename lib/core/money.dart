@@ -63,3 +63,16 @@ String formatFils(int fils, {required String locale}) {
   final plain = formatFilsPlain(fils);
   return locale.startsWith('ar') ? '$plain د.ك' : 'KWD $plain';
 }
+
+/// An installment typed either as an amount ("1,990") or as a percentage of
+/// the contract total ("40%" / "٤٠٪"). Percent results round to the nearest fils.
+int parseInstallment(String input, int totalFils) {
+  final s = input.trim();
+  if (s.endsWith('%') || s.endsWith('٪')) {
+    // parseFils gives the percent ×1000 (e.g. 12.5% → 12500).
+    final pctMilli = parseFils(s.substring(0, s.length - 1));
+    if (pctMilli > 100000) throw FormatException('Percent over 100', input);
+    return (totalFils * pctMilli + 50000) ~/ 100000;
+  }
+  return parseFils(s);
+}

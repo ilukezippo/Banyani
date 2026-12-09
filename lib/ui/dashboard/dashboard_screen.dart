@@ -1,6 +1,5 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/money.dart';
@@ -8,7 +7,6 @@ import '../../data/providers.dart';
 import '../../domain/ledger.dart';
 import '../../l10n/strings.dart';
 import '../common.dart';
-import '../contracts/contract_detail.dart';
 
 const _palette = [
   Color(0xFFB4683A),
@@ -21,135 +19,14 @@ const _palette = [
   Color(0xFF6C6F7D),
 ];
 
-class DashboardScreen extends ConsumerWidget {
-  const DashboardScreen({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final data = ref.watch(houseDataProvider);
-    final stats = ref.watch(dashboardProvider);
-    if (data == null || stats == null) return const Loading();
-    final scheme = Theme.of(context).colorScheme;
-    final empty = data.accounts.isEmpty && data.contracts.isEmpty && data.txns.isEmpty;
-    final short = stats.shortfallFils < 0;
-    final up = upcoming(data.contracts, data.txns, DateTime.now());
-
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-      children: [
-        if (empty)
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(children: [
-                Icon(Icons.lightbulb_outline, color: scheme.primary),
-                const SizedBox(width: 12),
-                Expanded(
-                    child: Text(context.t('onboarding'), key: const Key('onboarding'))),
-              ]),
-            ),
-          ),
-        // Headline card
-        Card(
-          color: scheme.primaryContainer,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(children: [
-              _line(context, context.t('cash'), stats.cashFils),
-              _line(context, context.t('owed'), stats.owedFils),
-              const Divider(),
-              Row(children: [
-                Expanded(
-                  child: Text(context.t(short ? 'shortfall' : 'surplus'),
-                      key: const Key('balanceLabel'),
-                      style: Theme.of(context).textTheme.titleMedium),
-                ),
-                Text(money(context, stats.shortfallFils.abs()),
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: short ? scheme.error : Colors.green.shade700)),
-              ]),
-            ]),
-          ),
-        ),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              _line(context, context.t('paidSoFar'), stats.paidSoFarFils),
-              const SizedBox(height: 10),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(6),
-                child: LinearProgressIndicator(
-                    value: stats.completionPct, minHeight: 12),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                  '${(stats.completionPct * 100).toStringAsFixed(0)}% ${context.t('progress')}',
-                  textAlign: TextAlign.center),
-            ]),
-          ),
-        ),
-        // Upcoming
-        _section(context, context.t('upcoming')),
-        if (up.isEmpty)
-          Padding(
-              padding: const EdgeInsets.all(8),
-              child: Text(context.t('nothingUpcoming'))),
-        for (final u in up.take(6))
-          Card(
-            child: ListTile(
-              dense: true,
-              leading: Icon(u.overdue ? Icons.warning_amber : Icons.event_outlined,
-                  color: u.overdue ? scheme.error : null),
-              title: Text(
-                  '${data.company(u.contract.companyId)?.name ?? ''} — ${u.installment.label}'),
-              subtitle: Text([
-                if (u.installment.dueDate != null) fmtDate(context, u.installment.dueDate!),
-                if (u.overdue) context.t('overdue'),
-              ].join(' · '),
-                  style: u.overdue ? TextStyle(color: scheme.error) : null),
-              trailing: Text(money(context, u.remainingFils),
-                  style: const TextStyle(fontWeight: FontWeight.w600)),
-              onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                  builder: (_) => ContractDetail(contractId: u.contract.id))),
-            ),
-          ),
-        // Pie
-        _SpendPie(data: data),
-        // Monthly bars
-        _MonthlyBars(data: data),
-        // Account balances
-        _section(context, context.t('accountBalances')),
-        for (final a in data.accounts.where((a) => !a.archived))
-          ListTile(
-            dense: true,
-            leading: const Icon(Icons.account_balance_outlined),
-            title: Text(a.name),
-            trailing: Text(money(context, accountBalance(a, data.txns))),
-          ),
-      ],
-    );
-  }
-
-  Widget _line(BuildContext context, String label, int fils) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 3),
-        child: Row(children: [
-          Expanded(child: Text(label)),
-          Text(money(context, fils),
-              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
-        ]),
-      );
-}
-
 Widget _section(BuildContext context, String title) => Padding(
       padding: const EdgeInsets.fromLTRB(4, 20, 4, 8),
       child: Text(title, style: Theme.of(context).textTheme.titleMedium),
     );
 
-class _SpendPie extends StatelessWidget {
+class SpendPie extends StatelessWidget {
   final HouseData data;
-  const _SpendPie({required this.data});
+  const SpendPie({super.key, required this.data});
 
   @override
   Widget build(BuildContext context) {
@@ -215,9 +92,9 @@ class _SpendPie extends StatelessWidget {
   }
 }
 
-class _MonthlyBars extends StatelessWidget {
+class MonthlyBars extends StatelessWidget {
   final HouseData data;
-  const _MonthlyBars({required this.data});
+  const MonthlyBars({super.key, required this.data});
 
   @override
   Widget build(BuildContext context) {

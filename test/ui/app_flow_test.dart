@@ -1,6 +1,7 @@
 import 'package:banyani/domain/models.dart';
 import 'package:banyani/ui/accounts/accounts_screen.dart';
-import 'package:banyani/ui/contracts/contract_detail.dart';
+import 'package:banyani/ui/company/company_editor.dart';
+import 'package:banyani/ui/company/company_screen.dart';
 import 'package:banyani/ui/settings/settings_screen.dart';
 import 'package:banyani/ui/txns/txn_form.dart';
 import 'package:flutter/material.dart';
@@ -37,14 +38,14 @@ void main() {
     final h = await setUpHarness(role: Role.viewer);
     await pumpApp(t, h);
     expect(find.text('بيتي'), findsWidgets);
-    expect(find.byKey(const Key('addTxnFab')), findsNothing);
+    expect(find.byKey(const Key('addCompany')), findsNothing);
     expect(find.text('يشوف بس'), findsOneWidget);
   });
 
   testWidgets('editor_sees_add_button', (t) async {
     final h = await setUpHarness(role: Role.editor);
     await pumpApp(t, h);
-    expect(find.byKey(const Key('addTxnFab')), findsOneWidget);
+    expect(find.byKey(const Key('addCompany')), findsOneWidget);
   });
 
   // ---- dashboard ----
@@ -71,7 +72,7 @@ void main() {
     await h.repo.saveContract(
         const Contract(id: 'c', companyId: 'co', title: 't', valueFils: 5000 * k));
     await pumpApp(t, h);
-    expect(t.widget<Text>(find.byKey(const Key('balanceLabel'))).data, 'فايض');
+    expect(t.widget<Text>(find.byKey(const Key('balanceLabel'))).data, 'المتبقي من فلوسي');
   });
 
   // ---- transactions ----
@@ -147,10 +148,9 @@ void main() {
         id: 't1', type: TxnType.payment, amountFils: 1000 * k, date: d,
         accountId: 'a1', contractId: 'c1', installmentId: 'i1'));
     await pumpApp(t, h);
-    await push(t, const ContractDetail(contractId: 'c1'));
-    final txt = t.widget<Text>(find.byKey(const Key('instProgress_i1'))).data!;
-    expect(txt, contains('1,000.000'));
-    expect(txt, contains('6,000.000'));
+    await push(t, const CompanyScreen(companyId: 'co'));
+    expect(find.textContaining('مدفوع 1,000.000 د.ك من 7,000.000 د.ك، باقي 6,000.000 د.ك'),
+        findsOneWidget);
   });
 
   testWidgets('schedule_gap_warning_shown', (t) async {
@@ -159,7 +159,7 @@ void main() {
     final c = Contract.fromMap('c1', (await h.db.doc('houses/h/contracts/c1').get()).data()!);
     await h.repo.saveContract(c.copyWith(valueFils: 21000 * k));
     await pumpApp(t, h);
-    await push(t, const ContractDetail(contractId: 'c1'));
+    await push(t, const CompanyEditor(companyId: 'co'));
     expect(find.byKey(const Key('gapWarning')), findsOneWidget);
   });
 
@@ -167,8 +167,8 @@ void main() {
     final h = await setUpHarness();
     await seedContract(h);
     await pumpApp(t, h);
-    await push(t, const ContractDetail(contractId: 'c1'));
-    await t.tap(find.byKey(const Key('contractMenu')));
+    await push(t, const CompanyScreen(companyId: 'co'));
+    await t.tap(find.byType(PopupMenuButton<String>));
     await settle(t);
     await tapText(t, 'إلغاء العقد');
     expect(find.byType(AlertDialog), findsOneWidget);
@@ -232,24 +232,5 @@ void main() {
     await tapText(t, 'تمام');
     expect(find.text('ما ينحذف لأنه مستخدم'), findsOneWidget);
     expect((await h.db.doc('houses/h/categories/كهرباء').get()).exists, isTrue);
-  });
-
-  testWidgets('new_contract_button_visible_under_company', (t) async {
-    final h = await setUpHarness();
-    await h.repo.saveCompany(const Company(id: 'co', name: 'شركو اكسينا'));
-    await pumpApp(t, h);
-    await tapText(t, 'العقود');
-    expect(find.byKey(const Key('newContract_co')), findsOneWidget);
-    await t.tap(find.byKey(const Key('newContract_co')));
-    await settle(t);
-    expect(find.byKey(const Key('contractTitle')), findsOneWidget);
-  });
-
-  testWidgets('viewer_has_no_new_contract_button', (t) async {
-    final h = await setUpHarness(role: Role.viewer);
-    await h.db.doc('houses/h/companies/co').set({'name': 'x'});
-    await pumpApp(t, h);
-    await tapText(t, 'العقود');
-    expect(find.byKey(const Key('newContract_co')), findsNothing);
   });
 }
