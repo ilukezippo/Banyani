@@ -162,7 +162,7 @@ class HouseRepo {
         'txn',
         id,
         old == null
-            ? 'حذف حركة'
+            ? 'حذف عملية'
             : 'حذف ${_txnLabel(TxnType.values.byName(old['type'] as String))} '
                 '${formatFilsPlain((old['amountFils'] as num).toInt())}');
     await b.commit();
@@ -261,9 +261,9 @@ class HouseRepo {
         TxnType.adjustment => 'تسوية',
       };
   static String _status(String s) => switch (s) {
-        'active' => 'شغال',
-        'completed' => 'مخلص',
-        'cancelled' => 'ملغي',
+        'active' => 'ساري',
+        'completed' => 'مكتمل',
+        'cancelled' => 'ملغى',
         _ => s,
       };
   static String _diff(String what, Object? oldFils, int newFils, String field) {

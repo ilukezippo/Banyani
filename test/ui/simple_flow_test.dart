@@ -42,9 +42,9 @@ void main() {
     final h = await setUpHarness();
     await seedElevator(h);
     await pumpApp(t, h);
-    expect(find.text('لم يتم الدفع'), findsOneWidget);
-    expect(find.text('الفلوس اللي عندي'), findsOneWidget);
-    expect(t.widget<Text>(find.byKey(const Key('balanceLabel'))).data, 'المتبقي من فلوسي');
+    expect(find.text('المبلغ غير المدفوع'), findsOneWidget);
+    expect(find.text('الرصيد المتوفر لديّ'), findsOneWidget);
+    expect(t.widget<Text>(find.byKey(const Key('balanceLabel'))).data, 'المتبقي بعد السداد');
     expect(t.widget<Text>(find.byKey(const Key('unpaidValue'))).data, '4,477.500 د.ك');
     expect(t.widget<Text>(find.byKey(const Key('cashValue'))).data, '19,000.690 د.ك');
     expect(t.widget<Text>(find.byKey(const Key('balanceValue'))).data, '14,523.190 د.ك');
@@ -132,6 +132,6 @@ void main() {
     await push(t, const CompanyScreen(companyId: 'co'));
     await t.tap(find.byKey(const Key('pay_i1')));
     await settle(t);
-    expect(find.text('أضف حساب بنكي أول من تبويب الحسابات'), findsOneWidget);
+    expect(find.text('يرجى إضافة حساب بنكي أولًا من تبويب الحسابات'), findsOneWidget);
   });
 }

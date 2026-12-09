@@ -20,7 +20,7 @@ Future<void> main() async {
           child: Padding(
             padding: EdgeInsets.all(24),
             child: Text(
-              'التطبيق يحتاج إعداد Firebase أول.\nThe app needs Firebase setup first.',
+              'يحتاج التطبيق إلى إعداد Firebase أولًا.\nThe app needs Firebase setup first.',
               textAlign: TextAlign.center,
             ),
           ),

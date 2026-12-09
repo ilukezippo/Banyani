@@ -39,7 +39,7 @@ void main() {
     await pumpApp(t, h);
     expect(find.text('بيتي'), findsWidgets);
     expect(find.byKey(const Key('addCompany')), findsNothing);
-    expect(find.text('يشوف بس'), findsOneWidget);
+    expect(find.text('عرض فقط'), findsOneWidget);
   });
 
   testWidgets('editor_sees_add_button', (t) async {
@@ -62,7 +62,7 @@ void main() {
         const Contract(id: 'c', companyId: 'co', title: 't', valueFils: 5000 * k));
     await pumpApp(t, h);
     final label = t.widget<Text>(find.byKey(const Key('balanceLabel')));
-    expect(label.data, 'ناقصك');
+    expect(label.data, 'العجز');
     expect(find.text('4,000.000 د.ك'), findsWidgets);
   });
 
@@ -72,7 +72,7 @@ void main() {
     await h.repo.saveContract(
         const Contract(id: 'c', companyId: 'co', title: 't', valueFils: 5000 * k));
     await pumpApp(t, h);
-    expect(t.widget<Text>(find.byKey(const Key('balanceLabel'))).data, 'المتبقي من فلوسي');
+    expect(t.widget<Text>(find.byKey(const Key('balanceLabel'))).data, 'المتبقي بعد السداد');
   });
 
   // ---- transactions ----
@@ -104,7 +104,7 @@ void main() {
     await settle(t);
     await t.tap(find.byKey(const Key('saveButton')));
     await settle(t);
-    expect(find.text('اختار حساب ثاني'), findsOneWidget);
+    expect(find.text('يرجى اختيار حساب مختلف'), findsOneWidget);
     expect(await txns(h), isEmpty);
   });
 
@@ -131,7 +131,7 @@ void main() {
     expect(find.text('2500.000'), findsOneWidget);
     expect(find.text('دفعة أولى'), findsOneWidget);
     // progress excludes this txn's own amount while editing
-    expect(find.textContaining('مدفوع 0.000 د.ك من 7,000.000 د.ك'), findsOneWidget);
+    expect(find.textContaining('المدفوع 0.000 د.ك من 7,000.000 د.ك'), findsOneWidget);
     await t.enterText(find.byType(TextFormField).first, '3000');
     await t.tap(find.byKey(const Key('saveButton')));
     await settle(t);
@@ -149,7 +149,7 @@ void main() {
         accountId: 'a1', contractId: 'c1', installmentId: 'i1'));
     await pumpApp(t, h);
     await push(t, const CompanyScreen(companyId: 'co'));
-    expect(find.textContaining('مدفوع 1,000.000 د.ك من 7,000.000 د.ك، باقي 6,000.000 د.ك'),
+    expect(find.textContaining('المدفوع 1,000.000 د.ك من 7,000.000 د.ك، والمتبقي 6,000.000 د.ك'),
         findsOneWidget);
   });
 
@@ -229,8 +229,8 @@ void main() {
         of: find.ancestor(of: find.text('كهرباء'), matching: find.byType(ListTile)),
         matching: find.byIcon(Icons.delete_outline)));
     await settle(t);
-    await tapText(t, 'تمام');
-    expect(find.text('ما ينحذف لأنه مستخدم'), findsOneWidget);
+    await tapText(t, 'موافق');
+    expect(find.text('لا يمكن حذف التصنيف لأنه مستخدم'), findsOneWidget);
     expect((await h.db.doc('houses/h/categories/كهرباء').get()).exists, isTrue);
   });
 }
