@@ -12,32 +12,56 @@ import '../common.dart';
 /// The single place a contract payment is entered: how much, from which
 /// account, when. Prefills with what is still due.
 Future<void> showPaySheet(BuildContext context,
-    {required Contract contract, Installment? installment, required int dueFils}) {
+    {required Contract contract,
+    Installment? installment,
+    required int dueFils,
+    Txn? existing}) {
   return showModalBottomSheet(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (_) => _PaySheet(contract: contract, installment: installment, dueFils: dueFils),
+    builder: (_) => _PaySheet(
+        contract: contract, installment: installment, dueFils: dueFils, existing: existing),
   );
+}
+
+/// Opens [txn] (a contract payment) in the same simple sheet used to pay it.
+/// What is "due" excludes the payment's own amount.
+Future<void> editPayment(BuildContext context, Txn txn, HouseData data) {
+  final contract = data.contract(txn.contractId)!;
+  final inst =
+      contract.installments.where((i) => i.id == txn.installmentId).firstOrNull;
+  final others = data.txns.where((t) => t.id != txn.id).toList();
+  final due = inst != null
+      ? inst.amountFils - installmentPaid(inst.id, others)
+      : contractRemaining(contract, others);
+  return showPaySheet(context,
+      contract: contract, installment: inst, dueFils: due, existing: txn);
 }
 
 class _PaySheet extends ConsumerStatefulWidget {
   final Contract contract;
   final Installment? installment;
   final int dueFils;
-  const _PaySheet({required this.contract, this.installment, required this.dueFils});
+  final Txn? existing;
+  const _PaySheet(
+      {required this.contract, this.installment, required this.dueFils, this.existing});
   @override
   ConsumerState<_PaySheet> createState() => _PaySheetState();
 }
 
 class _PaySheetState extends ConsumerState<_PaySheet> {
   final _form = GlobalKey<FormState>();
-  late final _amount =
-      TextEditingController(text: widget.dueFils > 0 ? filsToInput(widget.dueFils) : '');
-  final _note = TextEditingController();
-  final _id = newId();
-  DateTime _date = DateTime.now();
-  String? _account;
+  late final _amount = TextEditingController(
+      text: widget.existing != null
+          ? filsToInput(widget.existing!.amountFils)
+          : widget.dueFils > 0
+              ? filsToInput(widget.dueFils)
+              : '');
+  late final _note = TextEditingController(text: widget.existing?.note ?? '');
+  late final _id = widget.existing?.id ?? newId();
+  late DateTime _date = widget.existing?.date ?? DateTime.now();
+  late String? _account = widget.existing?.accountId;
   bool _saving = false;
 
   Future<void> _save() async {
@@ -65,6 +89,8 @@ class _PaySheetState extends ConsumerState<_PaySheet> {
       contractId: widget.contract.id,
       installmentId: widget.installment?.id,
       note: _note.text.trim().isEmpty ? null : _note.text.trim(),
+      createdBy: widget.existing?.createdBy,
+      createdAt: widget.existing?.createdAt,
     );
     final ok = await guarded(context, () => ref.read(houseRepoProvider)!.saveTxn(txn));
     if (!mounted) return;
@@ -100,7 +126,23 @@ class _PaySheetState extends ConsumerState<_PaySheet> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(title, style: Theme.of(context).textTheme.titleLarge),
+                  Row(children: [
+                    Expanded(
+                        child: Text(title, style: Theme.of(context).textTheme.titleLarge)),
+                    if (widget.existing != null)
+                      IconButton(
+                        key: const Key('payDelete'),
+                        tooltip: context.t('delete'),
+                        icon: const Icon(Icons.delete_outline),
+                        onPressed: () async {
+                          if (!await confirm(context, context.t('deleteConfirm'))) return;
+                          if (!context.mounted) return;
+                          final ok = await guarded(context,
+                              () => ref.read(houseRepoProvider)!.deleteTxn(widget.existing!.id));
+                          if (ok && context.mounted) Navigator.pop(context);
+                        },
+                      ),
+                  ]),
                   const SizedBox(height: 16),
                   TextFormField(
                     key: const Key('payAmount'),

@@ -134,4 +134,29 @@ void main() {
     await settle(t);
     expect(find.text('يرجى إضافة حساب بنكي أولًا من تبويب الحسابات'), findsOneWidget);
   });
+
+  testWidgets('installment_due_date_saved_from_editor', (t) async {
+    final h = await setUpHarness();
+    await pumpApp(t, h);
+    await t.tap(find.byKey(const Key('addCompany')));
+    await settle(t);
+    await t.enterText(find.byKey(const Key('companyName')), 'x');
+    await t.enterText(find.byKey(const Key('companyTotal')), '100');
+    await t.tap(find.byKey(const Key('addInstallmentRow')));
+    await settle(t);
+    await t.enterText(find.byKey(const Key('instAmount_0')), '100');
+    await t.ensureVisible(find.byKey(const Key('instDue_0')));
+    await t.tap(find.byKey(const Key('instDue_0')));
+    await settle(t);
+    final ok = MaterialLocalizations.of(t.element(find.byType(DatePickerDialog))).okButtonLabel;
+    await t.tap(find.text(ok));
+    await settle(t);
+    await t.ensureVisible(find.byKey(const Key('saveButton')));
+    await t.tap(find.byKey(const Key('saveButton')));
+    await settle(t);
+    final c = Contract.fromMap('x', (await h.db.collection('houses/h/contracts').get()).docs.single.data());
+    final due = c.installments.single.dueDate!;
+    final today = DateTime.now();
+    expect([due.year, due.month, due.day], [today.year, today.month, today.day]);
+  });
 }

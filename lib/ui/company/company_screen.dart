@@ -219,6 +219,12 @@ class _InstallmentRow extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(inst.label, style: const TextStyle(fontWeight: FontWeight.w600)),
               Text(money(context, inst.amountFils)),
+              if (inst.dueDate != null)
+                Text('${context.t('dueDate')}: ${fmtDate(context, inst.dueDate!)}',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: !done && inst.dueDate!.isBefore(DateTime.now())
+                            ? scheme.error
+                            : null)),
               if (paid > 0 && !done && cancelled)
                 Text('${context.t('paid')} ${money(context, paid)}',
                     style: Theme.of(context).textTheme.bodySmall),

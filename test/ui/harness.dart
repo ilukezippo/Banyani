@@ -3,6 +3,7 @@ import 'package:banyani/data/house_repo.dart';
 import 'package:banyani/data/houses_repo.dart';
 import 'package:banyani/data/providers.dart';
 import 'package:banyani/domain/models.dart';
+import 'package:banyani/services/reminder_service.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
 import 'package:flutter/material.dart';
@@ -59,6 +60,7 @@ Future<void> pumpApp(WidgetTester tester, Harness h, {Widget? home}) async {
       firestoreProvider.overrideWithValue(h.db),
       firebaseAuthProvider.overrideWithValue(h.auth),
       prefsProvider.overrideWithValue(h.prefs),
+      reminderServiceProvider.overrideWithValue(NoopReminderService()),
     ],
     child: const BanyaniApp(),
   ));

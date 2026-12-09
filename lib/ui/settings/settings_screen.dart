@@ -2,7 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/house_repo.dart';
+import 'package:intl/intl.dart' show DateFormat;
+
 import '../../data/providers.dart';
+import '../../domain/export_xlsx.dart';
+import '../../services/share_service.dart';
 import '../../domain/models.dart';
 import '../../l10n/strings.dart';
 import '../common.dart';
@@ -55,6 +59,21 @@ class SettingsScreen extends ConsumerWidget {
               .push(MaterialPageRoute(builder: (_) => const CategoriesScreen())),
         ),
         ListTile(
+          key: const Key('exportExcel'),
+          leading: const Icon(Icons.table_view_outlined),
+          title: Text(context.t('exportExcel')),
+          subtitle: Text(context.t('exportHint')),
+          onTap: () async {
+            final data = ref.read(houseDataProvider);
+            if (data == null || house == null) return;
+            final lang = S.of(context).lang;
+            final bytes = buildExportXlsx(data, houseName: house.name, lang: lang);
+            final stamp = DateFormat('yyyy-MM-dd').format(DateTime.now());
+            final safe = house.name.replaceAll(RegExp(r'[^\p{L}\p{N} _-]', unicode: true), '');
+            await guarded(context, () => ref.read(shareFileProvider)(bytes, '$safe $stamp.xlsx'));
+          },
+        ),
+        ListTile(
           leading: const Icon(Icons.history),
           title: Text(context.t('auditLog')),
           trailing: const Icon(Icons.chevron_right),
@@ -67,6 +86,14 @@ class SettingsScreen extends ConsumerWidget {
           onTap: () => ref.read(selectedHouseIdProvider.notifier).select(null),
         ),
         _header(context, context.t('settings')),
+        SwitchListTile(
+          key: const Key('remindersSwitch'),
+          secondary: const Icon(Icons.notifications_outlined),
+          title: Text(context.t('reminders')),
+          subtitle: Text(context.t('remindersHint')),
+          value: ref.watch(remindersEnabledProvider),
+          onChanged: (v) => ref.read(remindersEnabledProvider.notifier).set(v),
+        ),
         ListTile(
           leading: const Icon(Icons.language),
           title: Text(context.t('language')),

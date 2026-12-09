@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../domain/ledger.dart';
+import '../domain/reminders.dart';
 import '../domain/models.dart';
 import 'auth_repo.dart';
 import 'house_repo.dart';
@@ -177,3 +178,24 @@ class SettingsNotifier extends Notifier<AppSettings> {
 
 final settingsProvider =
     NotifierProvider<SettingsNotifier, AppSettings>(SettingsNotifier.new);
+
+// ---- payment reminders ----
+class RemindersEnabled extends Notifier<bool> {
+  @override
+  bool build() => ref.watch(prefsProvider).getBool('reminders') ?? true;
+  void set(bool v) {
+    ref.read(prefsProvider).setBool('reminders', v);
+    state = v;
+  }
+}
+
+final remindersEnabledProvider =
+    NotifierProvider<RemindersEnabled, bool>(RemindersEnabled.new);
+
+/// What should be scheduled right now (null while data is loading).
+final plannedRemindersProvider = Provider<List<Reminder>?>((ref) {
+  final d = ref.watch(houseDataProvider);
+  if (d == null) return null;
+  if (!ref.watch(remindersEnabledProvider)) return const [];
+  return plannedReminders(d.companies, d.contracts, d.txns, ref.watch(clockProvider)());
+});

@@ -5,6 +5,7 @@ import '../../data/providers.dart';
 import '../../domain/models.dart';
 import '../../l10n/strings.dart';
 import '../common.dart';
+import '../company/pay_sheet.dart';
 import 'txn_form.dart';
 
 /// One-line description of where a txn went.
@@ -65,7 +66,11 @@ class TxnTile extends ConsumerWidget {
       isThreeLine: true,
       trailing: Text('$sign${money(context, txn.amountFils.abs())}',
           style: TextStyle(color: color, fontWeight: FontWeight.w600)),
-      onTap: canWrite ? () => openTxnForm(context, existing: txn) : null,
+      onTap: !canWrite
+          ? null
+          : txn.type == TxnType.payment && data.contract(txn.contractId) != null
+              ? () => editPayment(context, txn, data)
+              : () => openTxnForm(context, existing: txn),
     );
   }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/providers.dart';
+import '../services/reminder_service.dart';
 import '../l10n/strings.dart';
 import 'accounts/accounts_screen.dart';
 import 'home/home_screen.dart';
@@ -15,6 +16,26 @@ class Shell extends ConsumerStatefulWidget {
 
 class _ShellState extends ConsumerState<Shell> {
   int _tab = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    ref.listenManual<List<dynamic>?>(plannedRemindersProvider, (_, next) async {
+      if (next == null) return;
+      final service = ref.read(reminderServiceProvider);
+      final prefs = ref.read(prefsProvider);
+      try {
+        if (next.isNotEmpty && !(prefs.getBool('notifAsked') ?? false)) {
+          await prefs.setBool('notifAsked', true);
+          await service.requestPermission();
+        }
+        await service.sync(next.cast(),
+            lang: ref.read(settingsProvider).locale.languageCode);
+      } catch (_) {
+        // Reminders are best-effort; never break the app over them.
+      }
+    }, fireImmediately: true);
+  }
 
   @override
   Widget build(BuildContext context) {
