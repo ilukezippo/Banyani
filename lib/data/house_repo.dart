@@ -36,8 +36,19 @@ class HouseRepo {
 
   Stream<List<T>> _watch<T>(String name,
           T Function(String, Map<String, dynamic>) f) =>
-      col(name).snapshots().map(
-          (q) => q.docs.map((d) => f(d.id, d.data())).toList());
+      col(name).snapshots().map((q) => [
+            // One malformed document must not take the whole house down.
+            for (final d in q.docs)
+              if (_tryParse(() => f(d.id, d.data())) case final T v) v,
+          ]);
+
+  static T? _tryParse<T>(T Function() f) {
+    try {
+      return f();
+    } catch (_) {
+      return null;
+    }
+  }
 
   Stream<List<BankAccount>> watchAccounts() =>
       _watch('accounts', BankAccount.fromMap);
@@ -73,8 +84,20 @@ class HouseRepo {
             .toMap());
   }
 
-  Future<Map<String, dynamic>?> _get(String name, String id) async =>
-      (await col(name).doc(id).get()).data();
+  /// Previous version of a doc, for audit summaries. Offline, falls back to
+  /// the local cache; a doc that is in neither is treated as new.
+  Future<Map<String, dynamic>?> _get(String name, String id) async {
+    final ref = col(name).doc(id);
+    try {
+      return (await ref.get()).data();
+    } catch (_) {
+      try {
+        return (await ref.get(const GetOptions(source: Source.cache))).data();
+      } catch (_) {
+        return null;
+      }
+    }
+  }
 
   // ---- accounts ----
   Future<void> saveAccount(BankAccount a) async {

@@ -233,4 +233,23 @@ void main() {
     expect(find.text('ما ينحذف لأنه مستخدم'), findsOneWidget);
     expect((await h.db.doc('houses/h/categories/كهرباء').get()).exists, isTrue);
   });
+
+  testWidgets('new_contract_button_visible_under_company', (t) async {
+    final h = await setUpHarness();
+    await h.repo.saveCompany(const Company(id: 'co', name: 'شركو اكسينا'));
+    await pumpApp(t, h);
+    await tapText(t, 'العقود');
+    expect(find.byKey(const Key('newContract_co')), findsOneWidget);
+    await t.tap(find.byKey(const Key('newContract_co')));
+    await settle(t);
+    expect(find.byKey(const Key('contractTitle')), findsOneWidget);
+  });
+
+  testWidgets('viewer_has_no_new_contract_button', (t) async {
+    final h = await setUpHarness(role: Role.viewer);
+    await h.db.doc('houses/h/companies/co').set({'name': 'x'});
+    await pumpApp(t, h);
+    await tapText(t, 'العقود');
+    expect(find.byKey(const Key('newContract_co')), findsNothing);
+  });
 }

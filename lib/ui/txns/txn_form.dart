@@ -60,10 +60,12 @@ class _TxnFormState extends ConsumerState<TxnForm> {
   String? _contract;
   String? _installment; // null = extra payment
   String? _category;
+  late final String _id;
 
   @override
   void initState() {
     super.initState();
+    _id = widget.existing?.id ?? newId();
     final e = widget.existing;
     _type = e?.type ?? widget.initialType ?? TxnType.payment;
     _date = e?.date ?? DateTime.now();
@@ -71,6 +73,15 @@ class _TxnFormState extends ConsumerState<TxnForm> {
     _toAccount = e?.toAccountId;
     _contract = e?.contractId ?? widget.initialContractId;
     _installment = e?.installmentId ?? widget.initialInstallmentId;
+    // Drop a link to an installment that no longer exists (treat as extra).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final c = ref.read(houseDataProvider)?.contract(_contract);
+      if (_installment != null &&
+          c != null &&
+          !c.installments.any((i) => i.id == _installment)) {
+        setState(() => _installment = null);
+      }
+    });
     _category = e?.categoryId;
     if (e != null && e.type == TxnType.payment && e.contractId == null) {
       _target = _PayTarget.category;
@@ -85,7 +96,7 @@ class _TxnFormState extends ConsumerState<TxnForm> {
     final isPay = _type == TxnType.payment;
     final toContract = isPay && _target == _PayTarget.contract;
     final txn = Txn(
-      id: widget.existing?.id ?? newId(),
+      id: _id,
       type: _type,
       amountFils: amount,
       date: _date,
@@ -240,7 +251,8 @@ class _TxnFormState extends ConsumerState<TxnForm> {
                 ],
                 onChanged: (v) => setState(() => _installment = v),
               ),
-            if (contract != null && _installment != null)
+            if (contract != null &&
+                contract.installments.any((i) => i.id == _installment))
               Builder(builder: (context) {
                 final inst = contract.installments
                     .firstWhere((i) => i.id == _installment);

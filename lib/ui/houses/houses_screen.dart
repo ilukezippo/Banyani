@@ -70,6 +70,40 @@ class HousesScreen extends ConsumerWidget {
                   textDirection: TextDirection.ltr,
                   style: Theme.of(context).textTheme.bodySmall),
             ),
+          if (!ref.watch(emailVerifiedProvider))
+            Card(
+              key: const Key('verifyBanner'),
+              color: Theme.of(context).colorScheme.tertiaryContainer,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [
+                    const Icon(Icons.mark_email_unread_outlined),
+                    const SizedBox(width: 8),
+                    Expanded(child: Text(context.t('verifyEmail'))),
+                  ]),
+                  Wrap(spacing: 8, children: [
+                    TextButton(
+                      onPressed: () async {
+                        await guarded(context,
+                            () => ref.read(authRepoProvider).resendVerification());
+                        if (context.mounted) snack(context, context.t('sent'));
+                      },
+                      child: Text(context.t('resend')),
+                    ),
+                    FilledButton.tonal(
+                      onPressed: () async {
+                        final ok = await ref.read(authRepoProvider).refreshVerified();
+                        if (!ok && context.mounted) {
+                          snack(context, context.t('notVerifiedYet'));
+                        }
+                      },
+                      child: Text(context.t('iVerified')),
+                    ),
+                  ]),
+                ]),
+              ),
+            ),
           if (invites.isNotEmpty) ...[
             Text(context.t('invites'),
                 style: Theme.of(context).textTheme.titleMedium),

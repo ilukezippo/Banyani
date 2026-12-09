@@ -17,7 +17,7 @@ const users = {
   stranger: ['u4', 'str@x.com'],
   ahmad: ['u5', 'ahmad@gmail.com'],
 };
-const db = (who) => env.authenticatedContext(users[who][0], { email: users[who][1] }).firestore();
+const db = (who, verified = true) => env.authenticatedContext(users[who][0], { email: users[who][1], email_verified: verified }).firestore();
 
 before(async () => {
   env = await initializeTestEnvironment({
@@ -44,7 +44,7 @@ beforeEach(async () => {
   });
 });
 
-const txn = { type: 'payment', amountFils: 7, accountId: 'a' };
+const txn = { type: 'payment', amountFils: 7, accountId: 'a', createdBy: 'u2', updatedBy: 'u2' };
 
 test('nonmember_cannot_read', async () => {
   await assertFails(getDoc(doc(db('stranger'), `${H}/txns/t1`)));
@@ -157,4 +157,22 @@ test('removed_member_cannot_read', async () => {
 test('owner_can_list_house_invites', async () => {
   await assertSucceeds(getDocs(query(collection(db('owner'), 'invites'), where('houseId', '==', 'h1'))));
   await assertFails(getDocs(query(collection(db('editor'), 'invites'), where('houseId', '==', 'h1'))));
+});
+
+test('unverified_email_cannot_see_or_take_invite', async () => {
+  await assertFails(getDoc(doc(db('ahmad', false), 'invites/h1_ahmad@gmail.com')));
+  await assertFails(join(db('ahmad', false), 'viewer'));
+  await assertFails(updateDoc(doc(db('ahmad', false), 'invites/h1_ahmad@gmail.com'), { status: 'declined' }));
+});
+test('txn_stamps_must_be_the_writer', async () => {
+  await assertFails(setDoc(doc(db('editor'), `${H}/txns/t3`), { ...txn, updatedBy: 'u1' }));
+  await assertFails(setDoc(doc(db('editor'), `${H}/txns/t4`), { ...txn, createdBy: 'u1' }));
+  await assertSucceeds(setDoc(doc(db('owner'), `${H}/txns/t5`), { ...txn, createdBy: 'u1', updatedBy: 'u1' }));
+  // editing someone else's txn keeps their createdBy, stamps yourself as editor
+  await assertSucceeds(setDoc(doc(db('editor'), `${H}/txns/t5`), { ...txn, createdBy: 'u1', updatedBy: 'u2' }));
+  await assertFails(setDoc(doc(db('editor'), `${H}/txns/t5`), { ...txn, createdBy: 'u2', updatedBy: 'u2' }));
+});
+test('invite_email_must_be_lowercase', async () => {
+  const inv = { houseId: 'h1', houseName: 'x', email: 'Mixed@X.com', role: 'editor', invitedBy: 'u1', status: 'pending' };
+  await assertFails(setDoc(doc(db('owner'), 'invites/h1_Mixed@X.com'), inv));
 });

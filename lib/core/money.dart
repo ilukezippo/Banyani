@@ -14,8 +14,10 @@ String _normalize(String input) {
       b.write(p);
     } else if (ch == '٫') {
       b.write('.');
-    } else if (ch == '٬' || ch == ',' || ch == '،' || ch == ' ') {
-      // thousands separators dropped
+    } else if (ch == '٬' || ch == '،') {
+      b.write(',');
+    } else if (ch == ' ') {
+      // spaces dropped
     } else {
       b.write(ch);
     }
@@ -23,7 +25,9 @@ String _normalize(String input) {
   return b.toString();
 }
 
-final _pattern = RegExp(r'^(-)?(\d+)(?:\.(\d{1,3}))?$');
+// Thousands separators are only accepted in proper groups of three, so a
+// comma typed as a decimal point ("12,50") is rejected, never misread.
+final _pattern = RegExp(r'^(-)?(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,3}))?$');
 
 /// Parses a user-typed amount into fils. Throws [FormatException] for
 /// anything that is not an exact amount with at most 3 decimals.
@@ -35,7 +39,7 @@ int parseFils(String input, {bool allowNegative = false}) {
   if (negative && !allowNegative) {
     throw FormatException('Negative amount', input);
   }
-  final whole = int.parse(m.group(2)!);
+  final whole = int.parse(m.group(2)!.replaceAll(',', ''));
   final frac = int.parse((m.group(3) ?? '').padRight(3, '0'));
   final v = whole * 1000 + frac;
   return negative ? -v : v;

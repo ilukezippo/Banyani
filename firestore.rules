@@ -6,6 +6,8 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function uid() { return request.auth.uid; }
     function myEmail() { return request.auth.token.email.lower(); }
+    // Invites are claimed by email, so the email must be proven to be yours.
+    function verified() { return request.auth.token.email_verified == true; }
 
     function houseData(h) { return get(/databases/$(database)/documents/houses/$(h)).data; }
     function roleIn(h) { return houseData(h).members.get(uid(), null); }
@@ -56,6 +58,7 @@ service cloud.firestore {
         ||
         // An invitee joining with exactly the invited role.
         (resource.data.members.get(uid(), null) == null
+          && verified()
           && onlyMembershipChanged()
           && membersChangedOnly([uid()])
           && inviteFor(houseId).status == 'pending'
@@ -75,24 +78,39 @@ service cloud.firestore {
         allow delete: if isOwner(houseId);
       }
 
+      // Transactions: "added by"/"edited by" must be the real writer.
+      match /txns/{id} {
+        allow read: if isMember(houseId);
+        allow create: if canWrite(houseId)
+          && request.resource.data.createdBy == uid()
+          && request.resource.data.updatedBy == uid();
+        allow update: if canWrite(houseId)
+          && request.resource.data.createdBy == resource.data.createdBy
+          && request.resource.data.updatedBy == uid();
+        allow delete: if canWrite(houseId);
+      }
+
       match /{sub}/{id} {
         allow read: if isMember(houseId);
-        allow write: if sub != 'audit' && canWrite(houseId);
+        allow write: if !(sub in ['audit', 'txns']) && canWrite(houseId);
       }
     }
 
     match /invites/{inviteId} {
       allow read: if signedIn()
-        && (resource.data.email == myEmail() || isOwner(resource.data.houseId));
+        && ((verified() && resource.data.email == myEmail())
+            || isOwner(resource.data.houseId));
 
       allow create, update: if signedIn()
         && isOwner(request.resource.data.houseId)
         && inviteId == request.resource.data.houseId + '_' + request.resource.data.email
+        && request.resource.data.email == request.resource.data.email.lower()
         && request.resource.data.role in ['editor', 'viewer']
         && request.resource.data.status == 'pending';
 
       // Invitee answers: only the status, only to accepted/declined.
       allow update: if signedIn()
+        && verified()
         && resource.data.email == myEmail()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
         && request.resource.data.status in ['accepted', 'declined'];

@@ -6,7 +6,7 @@ class AuthRepo {
   final FirebaseAuth auth;
   AuthRepo(this.auth);
 
-  Stream<User?> get user => auth.authStateChanges();
+  Stream<User?> get user => auth.userChanges();
   User? get current => auth.currentUser;
 
   Future<void> signUp(String email, String password, {String? name}) async {
@@ -15,6 +15,20 @@ class AuthRepo {
     if (name != null && name.trim().isNotEmpty) {
       await cred.user?.updateDisplayName(name.trim());
     }
+    await cred.user?.sendEmailVerification();
+  }
+
+  Future<void> resendVerification() async =>
+      auth.currentUser?.sendEmailVerification();
+
+  /// Re-reads the user and refreshes the token so rules see email_verified.
+  Future<bool> refreshVerified() async {
+    final u = auth.currentUser;
+    if (u == null) return false;
+    await u.reload();
+    final fresh = auth.currentUser;
+    if (fresh?.emailVerified == true) await fresh!.getIdToken(true);
+    return fresh?.emailVerified ?? false;
   }
 
   Future<void> signIn(String email, String password) =>

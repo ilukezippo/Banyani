@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -117,10 +119,17 @@ void snack(BuildContext context, String message) =>
         .showSnackBar(SnackBar(content: Text(message)));
 
 /// Runs [action]; maps StateError codes to friendly messages.
+///
+/// Offline, Firestore keeps a write queued and its future only completes once
+/// the server confirms. After [queuedAfter] we treat the write as accepted so
+/// the screen can close; it syncs when the connection returns.
 Future<bool> guarded(BuildContext context, Future<void> Function() action,
-    {Map<String, String> errors = const {}}) async {
+    {Map<String, String> errors = const {},
+    Duration queuedAfter = const Duration(seconds: 3)}) async {
   try {
-    await action();
+    await action().timeout(queuedAfter);
+    return true;
+  } on TimeoutException {
     return true;
   } on StateError catch (e) {
     if (context.mounted) {
@@ -158,8 +167,8 @@ class Loading extends StatelessWidget {
       const Center(child: CircularProgressIndicator());
 }
 
-/// Standard form page: title, fields, save button.
-class FormPage extends StatelessWidget {
+/// Standard form page: title, fields, save button (one save at a time).
+class FormPage extends StatefulWidget {
   final String title;
   final GlobalKey<FormState> formKey;
   final List<Widget> children;
@@ -174,21 +183,41 @@ class FormPage extends StatelessWidget {
       this.actions});
 
   @override
+  State<FormPage> createState() => _FormPageState();
+}
+
+class _FormPageState extends State<FormPage> {
+  bool _saving = false;
+
+  Future<void> _save() async {
+    if (_saving || !widget.formKey.currentState!.validate()) return;
+    setState(() => _saving = true);
+    try {
+      await widget.onSave();
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(title), actions: actions),
+        appBar: AppBar(title: Text(widget.title), actions: widget.actions),
         body: Form(
-          key: formKey,
+          key: widget.formKey,
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              for (final c in children)
+              for (final c in widget.children)
                 Padding(padding: const EdgeInsets.only(bottom: 14), child: c),
               FilledButton(
                 key: const Key('saveButton'),
-                onPressed: () async {
-                  if (formKey.currentState!.validate()) await onSave();
-                },
-                child: Text(context.t('save')),
+                onPressed: _saving ? null : _save,
+                child: _saving
+                    ? const SizedBox(
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2))
+                    : Text(context.t('save')),
               ),
             ],
           ),

@@ -45,9 +45,14 @@ final myHousesProvider = StreamProvider<List<House>>((ref) {
   final r = ref.watch(housesRepoProvider);
   return r == null ? Stream.value(const []) : r.watchMyHouses();
 });
+final emailVerifiedProvider = Provider<bool>(
+    (ref) => ref.watch(authUserProvider).value?.emailVerified ?? false);
+
+/// Invites are only visible once the email is verified (rules enforce it).
 final myInvitesProvider = StreamProvider<List<Invite>>((ref) {
   final r = ref.watch(inviteRepoProvider);
-  return r == null ? Stream.value(const []) : r.mine();
+  if (r == null || !ref.watch(emailVerifiedProvider)) return Stream.value(const []);
+  return r.mine();
 });
 
 class SelectedHouse extends Notifier<String?> {

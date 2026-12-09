@@ -68,6 +68,20 @@ class ContractsScreen extends ConsumerWidget {
               ),
               for (final c in data.contracts.where((c) => c.companyId == co.id))
                 _ContractRow(contract: c, txns: data.txns),
+              if (canWrite)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(start: 8),
+                    child: TextButton.icon(
+                      key: Key('newContract_${co.id}'),
+                      icon: const Icon(Icons.add),
+                      label: Text(context.t('newContract')),
+                      onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                          builder: (_) => ContractForm(companyId: co.id))),
+                    ),
+                  ),
+                ),
               const SizedBox(height: 8),
             ]),
           ),

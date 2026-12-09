@@ -24,10 +24,12 @@ class Harness {
 }
 
 /// Builds a signed-in user 'u1' (me@x.com) with house 'h' where u1 has [role].
-Future<Harness> setUpHarness({Role role = Role.owner, String lang = 'ar'}) async {
+Future<Harness> setUpHarness(
+    {Role role = Role.owner, String lang = 'ar', bool verified = true, bool withHouse = true}) async {
   await initializeDateFormatting('ar');
   await initializeDateFormatting('en');
-  SharedPreferences.setMockInitialValues({'selectedHouse': 'h', 'lang': lang});
+  SharedPreferences.setMockInitialValues(
+      {if (withHouse) 'selectedHouse': 'h', 'lang': lang});
   final prefs = await SharedPreferences.getInstance();
   final db = FakeFirebaseFirestore();
   final members = role == Role.owner
@@ -44,7 +46,7 @@ Future<Harness> setUpHarness({Role role = Role.owner, String lang = 'ar'}) async
     await db.collection('houses/h/categories').doc(c).set({'name': c});
   }
   final auth = MockFirebaseAuth(
-      signedIn: true, mockUser: MockUser(uid: 'u1', email: 'me@x.com'));
+      signedIn: true, mockUser: MockUser(uid: 'u1', email: 'me@x.com', isEmailVerified: verified));
   return Harness(db, prefs, auth, 'h');
 }
 
