@@ -4,6 +4,7 @@ import 'package:banyani/data/houses_repo.dart';
 import 'package:banyani/data/providers.dart';
 import 'package:banyani/domain/models.dart';
 import 'package:banyani/services/reminder_service.dart';
+import 'package:banyani/services/update_check.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
 import 'package:flutter/material.dart';
@@ -51,7 +52,8 @@ Future<Harness> setUpHarness(
   return Harness(db, prefs, auth, 'h');
 }
 
-Future<void> pumpApp(WidgetTester tester, Harness h, {Widget? home}) async {
+Future<void> pumpApp(WidgetTester tester, Harness h,
+    {Widget? home, UpdateInfo? update}) async {
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.devicePixelRatio = 2.5;
   addTearDown(tester.view.reset);
@@ -61,6 +63,8 @@ Future<void> pumpApp(WidgetTester tester, Harness h, {Widget? home}) async {
       firebaseAuthProvider.overrideWithValue(h.auth),
       prefsProvider.overrideWithValue(h.prefs),
       reminderServiceProvider.overrideWithValue(NoopReminderService()),
+      appVersionProvider.overrideWith((ref) async => '0.6.1'),
+      updateProvider.overrideWith((ref) async => update),
     ],
     child: const BanyaniApp(),
   ));

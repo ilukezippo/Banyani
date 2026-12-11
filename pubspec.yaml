@@ -50,6 +50,9 @@ dependencies:
   flutter_timezone: ^5.1.1
   excel: ^4.0.6
   share_plus: ^13.3.1
+  package_info_plus: ^10.2.2
+  url_launcher: ^6.3.3
+  http: ^1.7.0
 
 dev_dependencies:
   flutter_test:

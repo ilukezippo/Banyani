@@ -6,6 +6,7 @@ import '../../domain/ledger.dart';
 import '../../domain/models.dart';
 import '../../l10n/strings.dart';
 import '../common.dart';
+import '../../services/update_check.dart';
 import '../company/company_editor.dart';
 import '../company/company_screen.dart';
 import '../dashboard/dashboard_screen.dart';
@@ -47,9 +48,23 @@ class HomeScreen extends ConsumerWidget {
           ]),
         );
 
+    final update = ref.watch(updateProvider).value;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
       children: [
+        if (update != null)
+          Card(
+            key: const Key('updateBanner'),
+            color: scheme.secondaryContainer,
+            child: ListTile(
+              leading: const Icon(Icons.system_update_outlined),
+              title: Text(S.of(context).t('updateAvailable').replaceAll('{v}', update.version)),
+              trailing: FilledButton(
+                onPressed: () => openLink(update.downloadUrl),
+                child: Text(context.t('updateNow')),
+              ),
+            ),
+          ),
         Card(
           color: scheme.primaryContainer,
           child: Padding(

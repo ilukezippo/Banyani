@@ -7,6 +7,7 @@ import 'package:intl/intl.dart' show DateFormat;
 import '../../data/providers.dart';
 import '../../domain/export_xlsx.dart';
 import '../../services/share_service.dart';
+import '../../services/update_check.dart';
 import '../../domain/models.dart';
 import '../../l10n/strings.dart';
 import '../common.dart';
@@ -122,6 +123,41 @@ class SettingsScreen extends ConsumerWidget {
             selected: {settings.themeMode},
             onSelectionChanged: (s) => n.setTheme(s.first),
           ),
+        ),
+        _header(context, context.t('about')),
+        ListTile(
+          key: const Key('aboutVersion'),
+          leading: const Icon(Icons.info_outline),
+          title: Text(context.t('appName')),
+          subtitle: Text('${context.t('version')} ${ref.watch(appVersionProvider).value ?? ''}'),
+        ),
+        ListTile(
+          key: const Key('checkUpdates'),
+          leading: const Icon(Icons.system_update_outlined),
+          title: Text(context.t('checkUpdates')),
+          onTap: () async {
+            ref.invalidate(updateProvider);
+            final u = await ref.read(updateProvider.future);
+            if (!context.mounted) return;
+            if (u == null) {
+              snack(context, context.t('upToDate'));
+            } else {
+              await openLink(u.downloadUrl);
+            }
+          },
+        ),
+        ListTile(
+          key: const Key('aboutGithub'),
+          leading: const Icon(Icons.code),
+          title: Text(context.t('sourceCode')),
+          onTap: () => openLink(repoUrl),
+        ),
+        ListTile(
+          key: const Key('aboutWebsite'),
+          leading: const Icon(Icons.apps),
+          title: Text(context.t('moreApps')),
+          subtitle: const Text('ilukezippo.github.io', textDirection: TextDirection.ltr),
+          onTap: () => openLink(websiteUrl),
         ),
         ListTile(
           leading: const Icon(Icons.logout),
