@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ilukezippo/Banyani/releases/download/v0.6.1/Banyani-0.6.1.apk"><img src="assets/download-android-button.svg" width="340" alt="Download Banyani for Android"></a>
+  <a href="https://github.com/ilukezippo/Banyani/releases/download/v1.0/Banyani-1.0.apk"><img src="assets/download-android-button.svg" width="340" alt="Download Banyani for Android"></a>
 </p>
 
 <p align="center">
@@ -81,7 +81,7 @@
 
 ## Install
 
-Download [Banyani-0.6.1.apk](https://github.com/ilukezippo/Banyani/releases/download/v0.6.1/Banyani-0.6.1.apk) on your phone and open it. Android asks once to allow installing from your browser or file manager. New versions install over the old one and keep your data, which lives in your account online.
+Download [Banyani-1.0.apk](https://github.com/ilukezippo/Banyani/releases/download/v1.0/Banyani-1.0.apk) on your phone and open it. Android asks once to allow installing from your browser or file manager. New versions install over the old one and keep your data, which lives in your account online.
 
 Requires Android 7 or newer.
 

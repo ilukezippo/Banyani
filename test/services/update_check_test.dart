@@ -11,6 +11,8 @@ void main() {
     expect(isNewer('v0.6.1', '0.6.1'), isFalse);
     expect(isNewer('v0.6.0', '0.6.1'), isFalse);
     expect(isNewer('garbage', '0.6.1'), isFalse);
+    expect(isNewer('v1.0', '0.6.1'), isTrue);
+    expect(isNewer('v1.0', '1.0.0'), isFalse);
   });
   test('parse_latest_release_picks_apk', () async {
     final info = await checkForUpdate(
