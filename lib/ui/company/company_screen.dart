@@ -108,7 +108,7 @@ class CompanyScreen extends ConsumerWidget {
             color: scheme.primaryContainer,
             child: Padding(
               padding: const EdgeInsets.all(16),
-              child: Column(children: [
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 _kv(context, context.t('totalAmount'), money(context, totals.total), big: true),
                 _kv(context, context.t('paid'), money(context, totals.paid)),
                 _kv(context, context.t('unpaid'), money(context, totals.remaining)),
@@ -124,6 +124,8 @@ class CompanyScreen extends ConsumerWidget {
                 if (totals.total > 0) ...[
                   const SizedBox(height: 10),
                   LinearProgressIndicator(
+                    key: const Key('companyProgress'),
+                    backgroundColor: scheme.surface.withValues(alpha: 0.7),
                     value: (totals.paid / totals.total).clamp(0.0, 1.0),
                     minHeight: 10,
                     borderRadius: BorderRadius.circular(5),

@@ -1,37 +1,37 @@
 {
-  "name": "بنياني",
-  "short_name": "بنياني",
-  "start_url": ".",
-  "display": "standalone",
-  "background_color": "#1E1712",
-  "theme_color": "#B4683A",
-  "description": "إدارة حسابات ودفعات البناء",
-  "orientation": "portrait-primary",
-  "prefer_related_applications": false,
-  "icons": [
-    {
-      "src": "icons/Icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "icons/Icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png"
-    },
-    {
-      "src": "icons/Icon-maskable-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "maskable"
-    },
-    {
-      "src": "icons/Icon-maskable-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    }
-  ],
-  "lang": "ar",
-  "dir": "rtl"
+    "name": "بنياني",
+    "short_name": "بنياني",
+    "start_url": ".",
+    "display": "standalone",
+    "background_color": "#1E1712",
+    "theme_color": "#B4683A",
+    "description": "إدارة حسابات ودفعات البناء",
+    "orientation": "portrait-primary",
+    "prefer_related_applications": false,
+    "lang": "ar",
+    "dir": "rtl",
+    "icons": [
+        {
+            "src": "icons/Icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-maskable-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "maskable"
+        },
+        {
+            "src": "icons/Icon-maskable-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ]
 }

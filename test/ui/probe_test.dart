@@ -71,4 +71,16 @@ void main() {
     await settle(t);
     expect(find.byType(AlertDialog), findsOneWidget);
   });
+
+  testWidgets('company_progress_bar_spans_card', (t) async {
+    final h = await setUpHarness();
+    await h.repo.saveCompany(const Company(id: 'co', name: 'x'));
+    await h.repo.saveContract(const Contract(id: 'c1', companyId: 'co', title: 'x', valueFils: 1000,
+        installments: [Installment(id: 'i1', label: 'a', amountFils: 1000)]));
+    await pumpApp(t, h);
+    await push(t, const CompanyScreen(companyId: 'co'));
+    final bar = t.getSize(find.byKey(const Key('companyProgress')));
+    final screen = t.view.physicalSize / t.view.devicePixelRatio;
+    expect(bar.width, greaterThan(screen.width * 0.7));
+  });
 }
